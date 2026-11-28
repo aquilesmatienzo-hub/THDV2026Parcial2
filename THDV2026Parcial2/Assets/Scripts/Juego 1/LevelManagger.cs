@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class LevelManager : MonoBehaviour
 {
@@ -14,8 +15,14 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private GameObject victoryPanel;
     [SerializeField] private GameObject gameOverPanel;
 
+    [Header("Seleccion inicial")]
+    [SerializeField] private GameObject victoryButton;
+    [SerializeField] private GameObject gameOverButton;
+
     private int currentLives;
     private bool levelFinished;
+
+    public bool LevelFinished => levelFinished;
 
     private void Awake()
     {
@@ -73,6 +80,8 @@ public class LevelManager : MonoBehaviour
             victoryPanel.SetActive(true);
 
         Time.timeScale = 0f;
+
+        SelectButton(victoryButton);
     }
 
     private void GameOver()
@@ -83,6 +92,8 @@ public class LevelManager : MonoBehaviour
             gameOverPanel.SetActive(true);
 
         Time.timeScale = 0f;
+
+        SelectButton(gameOverButton);
     }
 
     public void RestartLevel()
@@ -92,5 +103,14 @@ public class LevelManager : MonoBehaviour
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
         );
+    }
+
+    private void SelectButton(GameObject button)
+    {
+        if (EventSystem.current == null)
+            return;
+
+        EventSystem.current.SetSelectedGameObject(null);
+        EventSystem.current.SetSelectedGameObject(button);
     }
 }
