@@ -13,6 +13,11 @@ public class PlayerMovement2D5 : MonoBehaviour
     [SerializeField] private float groundCheckDistance = 0.12f;
     [SerializeField] private LayerMask groundLayer;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField] private AudioClip landingSound;
+
+    private AudioSource audioSource;
     private Rigidbody rb;
     private CapsuleCollider capsule;
 
@@ -21,6 +26,8 @@ public class PlayerMovement2D5 : MonoBehaviour
     private float jumpBufferCounter;
 
     private bool isGrounded;
+    private bool wasGrounded;
+    private bool groundCheckInitialized;
     private bool jumpHeld;
     private bool jumpActive;
     private bool jumpCutApplied;
@@ -32,6 +39,7 @@ public class PlayerMovement2D5 : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         capsule = GetComponent<CapsuleCollider>();
+        audioSource = GetComponent<AudioSource>();
 
         rb.linearDamping = 0f;
         rb.angularDamping = 0f;
@@ -40,7 +48,9 @@ public class PlayerMovement2D5 : MonoBehaviour
     private void Update()
     {
         horizontalInput = 0f;
+        jumpHeld = false;
 
+        // Controles de teclado.
         if (Keyboard.current != null)
         {
             if (Keyboard.current.aKey.isPressed ||
@@ -56,9 +66,25 @@ public class PlayerMovement2D5 : MonoBehaviour
             if (Keyboard.current.spaceKey.wasPressedThisFrame)
                 jumpBufferCounter = playerStats.jumpBufferTime;
         }
-        else
+
+        // Controles de joystick.
+        if (Gamepad.current != null)
         {
-            jumpHeld = false;
+            Gamepad gamepad = Gamepad.current;
+
+            float stickInput = gamepad.leftStick.x.ReadValue();
+            float dpadInput = gamepad.dpad.x.ReadValue();
+
+            if (Mathf.Abs(stickInput) > 0.2f)
+                horizontalInput = Mathf.Sign(stickInput);
+
+            if (Mathf.Abs(dpadInput) > 0.2f)
+                horizontalInput = Mathf.Sign(dpadInput);
+
+            jumpHeld = jumpHeld || gamepad.buttonSouth.isPressed;
+
+            if (gamepad.buttonSouth.wasPressedThisFrame)
+                jumpBufferCounter = playerStats.jumpBufferTime;
         }
 
         jumpBufferCounter -= Time.deltaTime;
@@ -82,7 +108,22 @@ public class PlayerMovement2D5 : MonoBehaviour
                 currentPlatform.position;
         }
 
+        // Guardar el estado anterior del jugador.
+        wasGrounded = isGrounded;
+
         CheckGround();
+
+        // Sonido al pasar del aire al suelo.
+        if (groundCheckInitialized &&
+            !wasGrounded &&
+            isGrounded &&
+            rb.linearVelocity.y <= 0f)
+        {
+            if (audioSource != null && landingSound != null)
+                audioSource.PlayOneShot(landingSound);
+        }
+
+        groundCheckInitialized = true;
 
         if (isGrounded)
             coyoteCounter = playerStats.coyoteTime;
@@ -118,6 +159,10 @@ public class PlayerMovement2D5 : MonoBehaviour
                 ForceMode.Impulse
             );
 
+            // Sonido de salto.
+            if (audioSource != null && jumpSound != null)
+                audioSource.PlayOneShot(jumpSound);
+
             jumpActive = true;
             jumpCutApplied = false;
 
@@ -142,7 +187,7 @@ public class PlayerMovement2D5 : MonoBehaviour
             jumpCutApplied = true;
         }
 
-        // Detectar aterrizaje.
+        // Detectar aterrizaje para finalizar el salto.
         if (jumpActive &&
             isGrounded &&
             rb.linearVelocity.y <= 0f &&

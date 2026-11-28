@@ -8,8 +8,13 @@ public class PlayerRespawn : MonoBehaviour
     [SerializeField] private Checkpoint[] checkpoints;
 
     [Header("Proteccion al reaparecer")]
-    [SerializeField] private float invulnerabilityTime = 1f;
+    [SerializeField] private float invulnerabilityTime = 0.1f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip deathSound;
+    [SerializeField] private AudioClip checkpointSound;
+
+    private AudioSource audioSource;
     private Vector3 respawnPosition;
     private Rigidbody rb;
 
@@ -19,6 +24,8 @@ public class PlayerRespawn : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        audioSource = GetComponent<AudioSource>();
+
         respawnPosition = transform.position;
     }
 
@@ -35,6 +42,10 @@ public class PlayerRespawn : MonoBehaviour
 
                 currentCheckpointIndex = i;
                 respawnPosition = position;
+
+                // Sonido de nuevo checkpoint.
+                if (audioSource != null && checkpointSound != null)
+                    audioSource.PlayOneShot(checkpointSound);
 
                 Debug.Log("Checkpoint activado: " + (i + 1));
                 return true;
@@ -55,6 +66,10 @@ public class PlayerRespawn : MonoBehaviour
 
         invulnerableUntil =
             Time.time + invulnerabilityTime;
+
+        // Sonido de muerte.
+        if (audioSource != null && deathSound != null)
+            audioSource.PlayOneShot(deathSound);
 
         bool canRespawn = LevelManager.Instance.LoseLife();
 

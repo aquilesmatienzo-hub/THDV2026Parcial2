@@ -16,25 +16,49 @@ public class FacingPivot : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
         if (animator == null || playerRb == null)
             return;
 
-        // Girar el personaje completo.
-        if (facingPivot != null && Keyboard.current != null)
+        float direction = 0f;
+
+        // Direccion con teclado.
+        if (Keyboard.current != null)
         {
-            bool right =
-                Keyboard.current.dKey.isPressed ||
-                Keyboard.current.rightArrowKey.isPressed;
+            if (Keyboard.current.aKey.isPressed ||
+                Keyboard.current.leftArrowKey.isPressed)
+                direction = -1f;
 
-            bool left =
-                Keyboard.current.aKey.isPressed ||
-                Keyboard.current.leftArrowKey.isPressed;
+            if (Keyboard.current.dKey.isPressed ||
+                Keyboard.current.rightArrowKey.isPressed)
+                direction = 1f;
+        }
 
-            if (right && !left)
+        // Direccion con joystick.
+        if (Gamepad.current != null)
+        {
+            float stickInput =
+                Gamepad.current.leftStick.x.ReadValue();
+
+            float dpadInput =
+                Gamepad.current.dpad.x.ReadValue();
+
+            if (Mathf.Abs(stickInput) > 0.2f)
+                direction = Mathf.Sign(stickInput);
+
+            if (Mathf.Abs(dpadInput) > 0.2f)
+                direction = Mathf.Sign(dpadInput);
+        }
+
+        // Girar el personaje completo.
+        if (facingPivot != null)
+        {
+            if (direction > 0f)
                 facingPivot.localRotation =
                     Quaternion.Euler(0f, 0f, 0f);
 
-            else if (left && !right)
+            else if (direction < 0f)
                 facingPivot.localRotation =
                     Quaternion.Euler(0f, 180f, 0f);
         }
