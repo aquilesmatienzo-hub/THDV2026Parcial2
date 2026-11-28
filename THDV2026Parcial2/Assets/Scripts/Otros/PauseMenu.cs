@@ -30,6 +30,9 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        if (LevelManager.Instance != null &&
+    LevelManager.Instance.LevelFinished)
+            return;
         bool pausePressed =
             Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame;
