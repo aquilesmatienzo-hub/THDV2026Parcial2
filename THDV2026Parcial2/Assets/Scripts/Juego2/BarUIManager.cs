@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class BarUIManager : MonoBehaviour
 {
@@ -46,7 +47,6 @@ public class BarUIManager : MonoBehaviour
         if (interactionText != null)
             interactionText.gameObject.SetActive(false);
     }
-
     private void Update()
     {
         if (Keyboard.current == null)
@@ -54,12 +54,8 @@ public class BarUIManager : MonoBehaviour
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (currentPanel == pausePanel)
+            if (currentPanel == deckPanel)
                 ClosePanel();
-            else if (currentPanel == deckPanel)
-                ClosePanel();
-            else if (currentPanel == null)
-                OpenPanel(pausePanel);
         }
     }
 
@@ -129,13 +125,8 @@ public class BarUIManager : MonoBehaviour
 
     public void OpenMainMenu()
     {
-        if (currentPanel != null)
-        {
-            currentPanel.SetActive(false);
-            currentPanel = null;
-        }
-
-        OpenPanel(mainMenuPanel);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
     }
 
     public void OpenPanel(GameObject panel)

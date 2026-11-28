@@ -11,6 +11,8 @@ public class PlayerMovementParcial2 : MonoBehaviour
     private Rigidbody rb;
     private Vector2 moveInput;
 
+    public Vector2 MoveInput => moveInput;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -22,27 +24,39 @@ public class PlayerMovementParcial2 : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current == null)
-        {
-            moveInput = Vector2.zero;
+        moveInput = Vector2.zero;
+
+        if (Time.timeScale == 0f)
             return;
-        }
 
         Vector2 input = Vector2.zero;
 
-        if (Keyboard.current.wKey.isPressed)
-            input.y += 1f;
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.wKey.isPressed) input.y += 1f;
+            if (Keyboard.current.sKey.isPressed) input.y -= 1f;
+            if (Keyboard.current.aKey.isPressed) input.x -= 1f;
+            if (Keyboard.current.dKey.isPressed) input.x += 1f;
+        }
 
-        if (Keyboard.current.sKey.isPressed)
-            input.y -= 1f;
+        if (Gamepad.current != null)
+        {
+            Vector2 stick = Gamepad.current.leftStick.ReadValue();
+            Vector2 dpad = Gamepad.current.dpad.ReadValue();
 
-        if (Keyboard.current.aKey.isPressed)
-            input.x -= 1f;
+            if (stick.magnitude > 0.2f)
+                input = stick;
 
-        if (Keyboard.current.dKey.isPressed)
-            input.x += 1f;
+            if (dpad.sqrMagnitude > 0f)
+                input = dpad;
+        }
 
         moveInput = input.normalized;
+    }
+
+    private void OnDisable()
+    {
+        moveInput = Vector2.zero;
     }
 
     private void FixedUpdate()

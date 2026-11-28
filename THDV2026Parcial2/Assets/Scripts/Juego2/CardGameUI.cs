@@ -75,6 +75,11 @@ public class CardGameUI : MonoBehaviour
             RefreshCards(enemyBoardContainer, gameManager.EnemyBoard, false);
         }
         if (endTurnButton != null) endTurnButton.interactable = !finished;
+        if (finished && playerHandContainer != null)
+        {
+            foreach (Button button in playerHandContainer.GetComponentsInChildren<Button>())
+                button.interactable = false;
+        }
         if (resultText != null && finished)
         {
             string outcome = gameManager.PlayerPower > gameManager.EnemyPower ? "¡GANASTE!" :
@@ -88,6 +93,15 @@ public class CardGameUI : MonoBehaviour
         {
             if (resultText != null) resultText.gameObject.SetActive(finished);
             if (exitButton != null) exitButton.gameObject.SetActive(finished);
+            if (finished && exitButton != null &&
+    UnityEngine.EventSystems.EventSystem.current != null)
+            {
+                UnityEngine.EventSystems.EventSystem.current
+                    .SetSelectedGameObject(null);
+
+                UnityEngine.EventSystems.EventSystem.current
+                    .SetSelectedGameObject(exitButton.gameObject);
+            }
         }
     }
 

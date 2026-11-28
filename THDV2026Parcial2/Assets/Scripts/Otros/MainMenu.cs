@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
+
 public class MainMenu : MonoBehaviour
 {
     [Header("Escena del juego")]

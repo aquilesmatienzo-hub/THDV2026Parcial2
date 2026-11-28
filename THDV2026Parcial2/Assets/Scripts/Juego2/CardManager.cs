@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -28,6 +27,15 @@ public class CardGameManager : MonoBehaviour
 
     [Header("Pruebas temporales")]
     [SerializeField] private bool keyboardTesting = true;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip buyItemSound;
+    [SerializeField] private AudioClip drawCardSound;
+    [SerializeField] private AudioClip equipRuneSound;
+    [SerializeField] private AudioClip unequipRuneSound;
+    [SerializeField] private AudioClip playCardSound;
+    [SerializeField] private AudioClip victorySound;
 
     private readonly List<CardInstance> playerDeck = new();
     private readonly List<CardInstance> enemyDeck = new();
@@ -136,6 +144,9 @@ public class CardGameManager : MonoBehaviour
         DrawStartingHand(playerDeck, playerHand);
         DrawStartingHand(enemyDeck, enemyHand);
 
+        if (playerHand.Count > 0)
+            PlaySound(drawCardSound);
+
         currentTurn = 0;
         gameStarted = true;
 
@@ -192,6 +203,7 @@ public class CardGameManager : MonoBehaviour
 
         coins -= data.shopPrice;
         ownedCards.Add(new CardInstance(data));
+        PlaySound(buyItemSound);
         Debug.Log("Compraste carta: " + data.cardName);
         NotifyStateChanged();
         return true;
@@ -205,6 +217,7 @@ public class CardGameManager : MonoBehaviour
 
         coins -= rune.shopPrice;
         ownedRunes.Add(rune);
+        PlaySound(buyItemSound);
         Debug.Log("Desbloqueaste runa: " + rune.runeName);
         NotifyStateChanged();
         return true;
@@ -238,11 +251,13 @@ public class CardGameManager : MonoBehaviour
         if (card.equippedRunes.Contains(rune))
         {
             card.equippedRunes.Remove(rune);
+            PlaySound(unequipRuneSound);
         }
         else
         {
             if (card.equippedRunes.Count >= card.RuneSlots) return false;
             card.equippedRunes.Add(rune);
+            PlaySound(equipRuneSound);
         }
         NotifyStateChanged();
         return true;
@@ -335,6 +350,9 @@ public class CardGameManager : MonoBehaviour
         CardInstance card = deck[0];
         deck.RemoveAt(0);
         hand.Add(card);
+
+        if (gameStarted && hand == playerHand)
+            PlaySound(drawCardSound);
     }
 
     private void StartNextTurn()
@@ -391,6 +409,7 @@ public class CardGameManager : MonoBehaviour
 
         playerHand.RemoveAt(handIndex);
         playerBoard.Add(card);
+        PlaySound(playCardSound);
 
         playerCardsPlayedThisTurn++;
 
@@ -442,6 +461,8 @@ public class CardGameManager : MonoBehaviour
 
             enemyHand.Remove(selected);
             enemyBoard.Add(selected);
+            if (enemyCardsPlayedThisTurn == 0)
+                PlaySound(playCardSound);
 
             enemyCardsPlayedThisTurn++;
 
@@ -639,6 +660,7 @@ public class CardGameManager : MonoBehaviour
         if (PlayerPower > EnemyPower)
         {
             coins += winReward;
+            PlaySound(victorySound);
             Debug.Log("GANASTE | +" + winReward + " monedas");
         }
         else if (PlayerPower < EnemyPower)
@@ -672,6 +694,12 @@ public class CardGameManager : MonoBehaviour
                 " | Poder: " + card.currentPower
             );
         }
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
     }
 
     private void NotifyStateChanged()

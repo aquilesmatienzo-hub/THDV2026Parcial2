@@ -18,11 +18,33 @@ public class Interactable : MonoBehaviour
     [SerializeField] private BarUIManager uiManager;
 
     private bool wasNearby;
+    private bool interactionReady = true;
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+        {
+            interactionReady = false;
+            return;
+        }
+
         if (player == null || uiManager == null)
             return;
+
+        bool gamepadHeld = Gamepad.current != null &&
+            Gamepad.current.buttonSouth.isPressed;
+
+        bool keyboardHeld = Keyboard.current != null &&
+            Keyboard.current.eKey.isPressed;
+
+        if (uiManager.IsBusy)
+        {
+            interactionReady = false;
+            return;
+        }
+
+        if (!gamepadHeld && !keyboardHeld)
+            interactionReady = true;
 
         float distance = Vector3.Distance(
             transform.position,
@@ -31,7 +53,7 @@ public class Interactable : MonoBehaviour
 
         bool nearby = distance <= interactionDistance;
 
-        if (nearby && !wasNearby && !uiManager.IsBusy)
+        if (nearby && !wasNearby)
             uiManager.SetNearbyAction(GetActionName());
 
         if (!nearby && wasNearby)
@@ -39,11 +61,24 @@ public class Interactable : MonoBehaviour
 
         wasNearby = nearby;
 
-        if (!nearby || uiManager.IsBusy || Keyboard.current == null)
+        if (!nearby || !interactionReady)
             return;
 
-        if (Keyboard.current.eKey.wasPressedThisFrame)
+        bool interactPressed =
+            Keyboard.current != null &&
+            Keyboard.current.eKey.wasPressedThisFrame;
+
+        if (Gamepad.current != null &&
+            Gamepad.current.buttonSouth.wasPressedThisFrame)
+        {
+            interactPressed = true;
+        }
+
+        if (interactPressed)
+        {
+            interactionReady = false;
             Interact();
+        }
     }
 
     private string GetActionName()

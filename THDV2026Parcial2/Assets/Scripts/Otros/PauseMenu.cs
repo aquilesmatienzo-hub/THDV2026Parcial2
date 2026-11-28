@@ -10,6 +10,9 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject optionsPanel;
 
+    [Header("Compatibilidad con Naipe Runico")]
+    [SerializeField] private BarUIManager barUIManager;
+
     [Header("Seleccion inicial")]
     [SerializeField] private GameObject resumeButton;
     [SerializeField] private GameObject volumeSlider;
@@ -30,6 +33,8 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        if (!isPaused && barUIManager != null && barUIManager.IsBusy)
+            return;
         if (LevelManager.Instance != null &&
     LevelManager.Instance.LevelFinished)
             return;
