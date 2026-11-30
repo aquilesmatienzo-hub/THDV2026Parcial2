@@ -5,23 +5,8 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class CarMovement : MonoBehaviour
 {
-    [Header("Velocidades")]
-    [SerializeField] private float forwardSpeed = 15f;
-    [SerializeField] private float reverseSpeed = 6f;
-    [SerializeField] private float rotationSpeed = 120f;
-
-    [Header("Aceleracion y frenado")]
-    [SerializeField] private float acceleration = 20f;
-    [SerializeField] private float braking = 25f;
-    [SerializeField] private float deceleration = 2f;
-
-    [Header("Colisiones")]
-    [SerializeField] private float impactSpeedRetention = 0.15f;
-
-    [Header("Derrape")]
-    [SerializeField] private float driftRotationMultiplier = 1.5f;
-    [SerializeField] private float normalGrip = 12f;
-    [SerializeField] private float driftGrip = 2f;
+    [Header("Estadisticas del auto")]
+    [SerializeField] private CarStatsSO stats;
 
     [Header("Sonido del motor")]
     [SerializeField] private AudioSource engineAudio;
@@ -112,22 +97,22 @@ public class CarMovement : MonoBehaviour
     private void FixedUpdate()
     {
         float targetSpeed = throttleInput >= 0f
-            ? throttleInput * forwardSpeed
-            : throttleInput * reverseSpeed;
+            ? throttleInput * stats.forwardSpeed
+            : throttleInput * stats.reverseSpeed;
 
         float speedChange;
 
         if (Mathf.Abs(throttleInput) < 0.05f)
         {
-            speedChange = deceleration;
+            speedChange = stats.deceleration;
         }
         else if (currentSpeed * throttleInput < 0f)
         {
-            speedChange = braking;
+            speedChange = stats.braking;
         }
         else
         {
-            speedChange = acceleration;
+            speedChange = stats.acceleration;
         }
 
         currentSpeed = Mathf.MoveTowards(
@@ -136,10 +121,10 @@ public class CarMovement : MonoBehaviour
             speedChange * Time.fixedDeltaTime
         );
 
-        float turnSpeed = rotationSpeed;
+        float turnSpeed = stats.rotationSpeed;
 
         if (isDrifting)
-            turnSpeed *= driftRotationMultiplier;
+            turnSpeed *= stats.driftRotationMultiplier;
 
         if (Mathf.Abs(currentSpeed) > 0.1f)
         {
@@ -161,7 +146,9 @@ public class CarMovement : MonoBehaviour
         float lateralSpeed =
             Vector3.Dot(rb.linearVelocity, right);
 
-        float grip = isDrifting ? driftGrip : normalGrip;
+        float grip = isDrifting
+            ? stats.driftGrip
+            : stats.normalGrip;
 
         lateralSpeed = Mathf.MoveTowards(
             lateralSpeed,
@@ -184,7 +171,7 @@ public class CarMovement : MonoBehaviour
         {
             if (Mathf.Abs(contact.normal.y) < 0.5f)
             {
-                currentSpeed *= impactSpeedRetention;
+                currentSpeed *= stats.impactSpeedRetention;
                 break;
             }
         }
@@ -209,7 +196,8 @@ public class CarMovement : MonoBehaviour
         velocity.y = 0f;
 
         float speedPercentage = Mathf.Clamp01(
-            velocity.magnitude / forwardSpeed
+            velocity.magnitude /
+            Mathf.Max(stats.forwardSpeed, 0.01f)
         );
 
         float targetPitch = Mathf.Lerp(

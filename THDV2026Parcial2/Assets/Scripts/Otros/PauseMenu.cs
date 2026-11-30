@@ -9,14 +9,20 @@ public class PauseMenu : MonoBehaviour
     [Header("Paneles")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject optionsPanel;
+    [SerializeField] private GameObject controlsPanel;
 
     [Header("Compatibilidad con Naipe Runico")]
     [SerializeField] private BarUIManager barUIManager;
+
+    [Header("Compatibilidad con Carreras")]
+    [SerializeField] private RaceManager raceManager;
 
     [Header("Seleccion inicial")]
     [SerializeField] private GameObject resumeButton;
     [SerializeField] private GameObject volumeSlider;
     [SerializeField] private GameObject optionsButton;
+    [SerializeField] private GameObject controlsButton;
+    [SerializeField] private GameObject controlsBackButton;
 
     [Header("Escena principal")]
     [SerializeField] private string mainMenuScene = "MainMenu";
@@ -29,15 +35,25 @@ public class PauseMenu : MonoBehaviour
 
         pausePanel.SetActive(false);
         optionsPanel.SetActive(false);
+
+        if (controlsPanel != null)
+            controlsPanel.SetActive(false);
     }
 
     private void Update()
     {
-        if (!isPaused && barUIManager != null && barUIManager.IsBusy)
+        if (!isPaused && barUIManager != null &&
+            barUIManager.IsBusy)
             return;
+
         if (LevelManager.Instance != null &&
-    LevelManager.Instance.LevelFinished)
+            LevelManager.Instance.LevelFinished)
             return;
+
+        if (raceManager != null &&
+            raceManager.RaceFinished)
+            return;
+
         bool pausePressed =
             Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame;
@@ -52,6 +68,9 @@ public class PauseMenu : MonoBehaviour
         {
             if (optionsPanel.activeSelf)
                 CloseOptions();
+            else if (controlsPanel != null &&
+                     controlsPanel.activeSelf)
+                CloseControls();
             else if (isPaused)
                 ResumeGame();
             else
@@ -66,6 +85,9 @@ public class PauseMenu : MonoBehaviour
         {
             if (optionsPanel.activeSelf)
                 CloseOptions();
+            else if (controlsPanel != null &&
+                     controlsPanel.activeSelf)
+                CloseControls();
             else
                 ResumeGame();
         }
@@ -73,22 +95,36 @@ public class PauseMenu : MonoBehaviour
 
     public void PauseGame()
     {
+        if (raceManager != null &&
+            raceManager.RaceFinished)
+            return;
+
         isPaused = true;
         Time.timeScale = 0f;
 
         pausePanel.SetActive(true);
         optionsPanel.SetActive(false);
 
+        if (controlsPanel != null)
+            controlsPanel.SetActive(false);
+
         SelectElement(resumeButton);
     }
 
     public void ResumeGame()
     {
+        if (raceManager != null &&
+            raceManager.RaceFinished)
+            return;
+
         isPaused = false;
         Time.timeScale = 1f;
 
         pausePanel.SetActive(false);
         optionsPanel.SetActive(false);
+
+        if (controlsPanel != null)
+            controlsPanel.SetActive(false);
 
         SelectElement(null);
     }
@@ -107,6 +143,28 @@ public class PauseMenu : MonoBehaviour
         pausePanel.SetActive(true);
 
         SelectElement(optionsButton);
+    }
+
+    public void OpenControls()
+    {
+        if (controlsPanel == null)
+            return;
+
+        pausePanel.SetActive(false);
+        controlsPanel.SetActive(true);
+
+        SelectElement(controlsBackButton);
+    }
+
+    public void CloseControls()
+    {
+        if (controlsPanel == null)
+            return;
+
+        controlsPanel.SetActive(false);
+        pausePanel.SetActive(true);
+
+        SelectElement(controlsButton);
     }
 
     public void RestartGame()

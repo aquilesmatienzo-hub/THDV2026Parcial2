@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using System.Collections;
+using UnityEngine.EventSystems;
 
 public class RaceManager : MonoBehaviour
 {
@@ -20,6 +21,15 @@ public class RaceManager : MonoBehaviour
     [SerializeField] private AudioClip finishSound;
     [SerializeField] private AudioClip countdownSound;
     [SerializeField] private bool useCountdown = true;
+    [SerializeField] private float startAdvance = 0.5f;
+
+    [Header("Paneles de finalizacion")]
+    [SerializeField] private GameObject victoryPanel;
+    [SerializeField] private GameObject gameOverPanel;
+
+    [Header("Seleccion inicial")]
+    [SerializeField] private GameObject victoryButton;
+    [SerializeField] private GameObject gameOverButton;
 
     private int nextPoint = 1;
     private float remainingTime;
@@ -39,6 +49,12 @@ public class RaceManager : MonoBehaviour
     private void Start()
     {
         remainingTime = timeLimit;
+
+        if (victoryPanel != null)
+            victoryPanel.SetActive(false);
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
 
         for (int i = 1; i < racePoints.Length; i++)
         {
@@ -62,7 +78,9 @@ public class RaceManager : MonoBehaviour
 
         if (startSound != null && raceAudio != null)
         {
-            yield return new WaitForSeconds(startSound.length);
+            yield return new WaitForSeconds(
+    Mathf.Max(0f, startSound.length - startAdvance)
+);
         }
 
         raceStarted = true;
@@ -141,6 +159,9 @@ public class RaceManager : MonoBehaviour
 
     private void FinishRace(bool victory)
     {
+        if (raceFinished)
+            return;
+
         raceFinished = true;
 
         carMovement.enabled = false;
@@ -152,7 +173,21 @@ public class RaceManager : MonoBehaviour
             raceAudio.Stop();
 
         if (victory)
+        {
             PlayRaceSound(finishSound);
+
+            if (victoryPanel != null)
+                victoryPanel.SetActive(true);
+
+            SelectElement(victoryButton);
+        }
+        else
+        {
+            if (gameOverPanel != null)
+                gameOverPanel.SetActive(true);
+
+            SelectElement(gameOverButton);
+        }
 
         Debug.Log(victory ? "VICTORY" : "GAME OVER");
 
@@ -197,5 +232,14 @@ public class RaceManager : MonoBehaviour
             raceAudio.UnPause();
             audioPaused = false;
         }
+    }
+
+    private void SelectElement(GameObject element)
+    {
+        if (EventSystem.current == null)
+            return;
+
+        EventSystem.current.SetSelectedGameObject(null);
+        EventSystem.current.SetSelectedGameObject(element);
     }
 }
