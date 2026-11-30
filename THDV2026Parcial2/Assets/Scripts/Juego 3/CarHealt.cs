@@ -11,6 +11,10 @@ public class CarHealth : MonoBehaviour
     [SerializeField] private ParticleSystem smokeSystem;
     [SerializeField] private float maxSmokeEmission = 40f;
 
+    [Header("Sonido")]
+    [SerializeField] private AudioSource crashAudio;
+    [SerializeField] private AudioClip crashSound;
+
     private float currentHealth;
     private float nextDamageTime;
     private bool isDead;
@@ -36,6 +40,11 @@ public class CarHealth : MonoBehaviour
         nextDamageTime = Time.time + damageCooldown;
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
+
+        if (crashAudio != null && crashSound != null)
+        {
+            crashAudio.PlayOneShot(crashSound);
+        }
 
         UpdateSmoke();
 
@@ -64,8 +73,5 @@ public class CarHealth : MonoBehaviour
         isDead = true;
 
         Debug.Log("GAME OVER");
-
-        // Luego desactivaremos el movimiento
-        // y mostraremos la pantalla de Game Over.
     }
 }

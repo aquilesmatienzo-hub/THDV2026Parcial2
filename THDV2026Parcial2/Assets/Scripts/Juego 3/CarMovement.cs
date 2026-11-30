@@ -18,11 +18,16 @@ public class CarMovement : MonoBehaviour
     [Header("Colisiones")]
     [SerializeField] private float impactSpeedRetention = 0.15f;
 
-
     [Header("Derrape")]
     [SerializeField] private float driftRotationMultiplier = 1.5f;
     [SerializeField] private float normalGrip = 12f;
     [SerializeField] private float driftGrip = 2f;
+
+    [Header("Sonido del motor")]
+    [SerializeField] private AudioSource engineAudio;
+    [SerializeField] private float minPitch = 0.75f;
+    [SerializeField] private float maxPitch = 1.7f;
+    [SerializeField] private float pitchSmoothness = 5f;
 
     private Rigidbody rb;
 
@@ -39,6 +44,8 @@ public class CarMovement : MonoBehaviour
 
     private void Update()
     {
+        UpdateEngineSound();
+
         throttleInput = 0f;
         steeringInput = 0f;
         isDrifting = false;
@@ -67,6 +74,7 @@ public class CarMovement : MonoBehaviour
             isDrifting = keyboard.leftShiftKey.isPressed ||
                          keyboard.rightShiftKey.isPressed;
         }
+
         if (Mouse.current != null)
         {
             if (Mouse.current.leftButton.isPressed)
@@ -169,6 +177,7 @@ public class CarMovement : MonoBehaviour
 
         rb.linearVelocity = velocity;
     }
+
     private void OnCollisionEnter(Collision collision)
     {
         foreach (ContactPoint contact in collision.contacts)
@@ -179,5 +188,40 @@ public class CarMovement : MonoBehaviour
                 break;
             }
         }
+    }
+
+    private void UpdateEngineSound()
+    {
+        if (engineAudio == null) return;
+
+        if (Time.timeScale == 0f)
+        {
+            if (engineAudio.isPlaying)
+                engineAudio.Pause();
+
+            return;
+        }
+
+        if (!engineAudio.isPlaying)
+            engineAudio.UnPause();
+
+        Vector3 velocity = rb.linearVelocity;
+        velocity.y = 0f;
+
+        float speedPercentage = Mathf.Clamp01(
+            velocity.magnitude / forwardSpeed
+        );
+
+        float targetPitch = Mathf.Lerp(
+            minPitch,
+            maxPitch,
+            speedPercentage
+        );
+
+        engineAudio.pitch = Mathf.Lerp(
+            engineAudio.pitch,
+            targetPitch,
+            Time.deltaTime * pitchSmoothness
+        );
     }
 }
