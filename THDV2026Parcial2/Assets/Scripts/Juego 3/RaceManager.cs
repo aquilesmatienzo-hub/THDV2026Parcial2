@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections;
 using UnityEngine.EventSystems;
+using TMPro;
 
 public class RaceManager : MonoBehaviour
 {
@@ -21,7 +22,7 @@ public class RaceManager : MonoBehaviour
     [SerializeField] private AudioClip finishSound;
     [SerializeField] private AudioClip countdownSound;
     [SerializeField] private bool useCountdown = true;
-    [SerializeField] private float startAdvance = 0.5f;
+    [SerializeField] private float startAdvance = 0.3f;
 
     [Header("Paneles de finalizacion")]
     [SerializeField] private GameObject victoryPanel;
@@ -30,6 +31,10 @@ public class RaceManager : MonoBehaviour
     [Header("Seleccion inicial")]
     [SerializeField] private GameObject victoryButton;
     [SerializeField] private GameObject gameOverButton;
+
+    [Header("Cuenta regresiva inicial")]
+    [SerializeField] private TMP_Text startCountdown;
+    [SerializeField] private float goDisplayTime = 0.7f;
 
     private int nextPoint = 1;
     private float remainingTime;
@@ -67,6 +72,7 @@ public class RaceManager : MonoBehaviour
         StartCoroutine(StartRace());
     }
 
+
     private IEnumerator StartRace()
     {
         carMovement.enabled = false;
@@ -76,11 +82,32 @@ public class RaceManager : MonoBehaviour
 
         PlayRaceSound(startSound);
 
+        float countdownDuration = 3f;
+
         if (startSound != null && raceAudio != null)
         {
+            countdownDuration = Mathf.Max(
+                0.1f,
+                startSound.length - startAdvance
+            );
+        }
+
+        if (startCountdown != null)
+            startCountdown.gameObject.SetActive(true);
+
+        for (int i = 3; i >= 1; i--)
+        {
+            if (startCountdown != null)
+                startCountdown.text = i.ToString();
+
             yield return new WaitForSeconds(
-    Mathf.Max(0f, startSound.length - startAdvance)
-);
+                countdownDuration / 3f
+            );
+        }
+
+        if (startCountdown != null)
+        {
+            startCountdown.text = "¡YA!";
         }
 
         raceStarted = true;
@@ -89,7 +116,13 @@ public class RaceManager : MonoBehaviour
 
         if (engineAudio != null)
             engineAudio.Play();
+
+        yield return new WaitForSeconds(goDisplayTime);
+
+        if (startCountdown != null)
+            startCountdown.gameObject.SetActive(false);
     }
+
 
     private void Update()
     {
